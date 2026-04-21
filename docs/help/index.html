@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  PCredz Studio HTML Help
+  Copyright (c) Ayman Elbanhawy - SoftwareMile.com
+  Public GitHub help document for the PCredz Studio release.
+  ============================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PCredz Studio Help</title>
+  <style>
+    :root {
+      --bg: #0d1421;
+      --panel: #162132;
+      --panel-alt: #1d2b40;
+      --text: #eaf2ff;
+      --muted: #a9bdd8;
+      --accent: #2dd4bf;
+      --accent-2: #8fc7ff;
+      --border: #355171;
+      --shadow: 0 20px 48px rgba(0, 0, 0, 0.30);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at top right, rgba(45, 212, 191, 0.14), transparent 30%),
+        radial-gradient(circle at left top, rgba(143, 199, 255, 0.10), transparent 24%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+    a { color: var(--accent); }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      background: rgba(10, 18, 29, 0.94);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .brand h1 { margin: 0 0 6px; font-size: 1.75rem; }
+    .brand p { margin: 0 0 22px; color: var(--muted); line-height: 1.55; }
+    .menu { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .menu button {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(22, 33, 50, 0.9);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .menu button:hover, .menu button.active {
+      background: rgba(32, 55, 84, 0.96);
+      border-color: var(--accent);
+      transform: translateX(2px);
+    }
+    .meta {
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(22, 33, 50, 0.95), rgba(14, 22, 35, 0.95));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .meta p { margin: 0 0 10px; color: var(--muted); line-height: 1.5; }
+    .content { padding: 32px; }
+    .hero {
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(22, 33, 50, 0.96), rgba(29, 43, 64, 0.92));
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+    .hero h2 { margin: 0 0 10px; font-size: 2rem; }
+    .hero p { margin: 0; color: var(--muted); max-width: 920px; line-height: 1.7; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(29, 43, 64, 0.92);
+      color: var(--text);
+    }
+    .panel {
+      display: none;
+      margin-top: 18px;
+      padding: 24px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: rgba(22, 33, 50, 0.95);
+      box-shadow: var(--shadow);
+    }
+    .panel.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .card {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(29, 43, 64, 0.92);
+      border: 1px solid var(--border);
+    }
+    .card h3, .panel h3 { color: var(--accent-2); margin-top: 0; }
+    .card p, .panel li, .panel p { color: var(--muted); line-height: 1.65; }
+    .panel img {
+      width: 100%;
+      max-width: 1240px;
+      display: block;
+      margin: 16px 0 0;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      background: #0b121d;
+    }
+    pre {
+      padding: 16px;
+      border-radius: 16px;
+      background: #0b121d;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      color: #d8e7ff;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .content { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>PCredz Studio</h1>
+        <p>Professional GitHub-facing help for the Windows desktop analyst edition.</p>
+      </div>
+      <nav class="menu">
+        <button class="active" data-panel="overview">Overview</button>
+        <button data-panel="setup">Setup</button>
+        <button data-panel="workflow">Workflow</button>
+        <button data-panel="screenshots">Screenshots</button>
+        <button data-panel="exports">Exports</button>
+        <button data-panel="support">Support</button>
+      </nav>
+      <div class="meta">
+        <p><strong>GitHub</strong><br><a href="https://github.com/Ayman-Elbanhawy/PCredzStudio">github.com/Ayman-Elbanhawy/PCredzStudio</a></p>
+        <p><strong>Website</strong><br><a href="https://softwaremile.com">SoftwareMile.com</a></p>
+        <p><strong>Support</strong><br><a href="mailto:Github@Softwaremile.com">Github@Softwaremile.com</a></p>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="hero">
+        <h2>Credential extraction and capture triage on Windows</h2>
+        <p>
+          PCredz Studio provides a desktop workflow for loading packet captures, browsing extracted findings,
+          inspecting recovered credential artifacts, and exporting evidence to CSV, JSON, and HTML. This guide
+          covers the Windows launcher, optional Npcap setup, the desktop workflow, and the repository resources
+          included with the public GitHub release.
+        </p>
+        <div class="pill-row">
+          <span class="pill">PCAP file analysis</span>
+          <span class="pill">Directory recursion</span>
+          <span class="pill">Optional live capture</span>
+          <span class="pill">Credential evidence exports</span>
+        </div>
+      </section>
+
+      <section id="overview" class="panel active">
+        <h3>Overview</h3>
+        <p>
+          The application is built on PySide6, Scapy, and pyqtgraph. It surfaces findings and credentials through
+          one analyst workspace with filters, charts, export actions, and notes.
+        </p>
+        <div class="grid">
+          <div class="card">
+            <h3>Inputs</h3>
+            <p>Single PCAP files, recursive PCAP directories, and optional live capture interfaces exposed through Npcap/Scapy.</p>
+          </div>
+          <div class="card">
+            <h3>Outputs</h3>
+            <p>CSV, JSON, and HTML reports for both general findings and full extracted credential evidence.</p>
+          </div>
+          <div class="card">
+            <h3>Storage</h3>
+            <p>Session history, findings, credentials, and notes are stored locally in a SQLite database under <code>PCredzStudioData</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="setup" class="panel">
+        <h3>Setup</h3>
+        <ol>
+          <li>Install Python 3.11 or newer on Windows.</li>
+          <li>Run <code>StartMe.bat</code> from the repository root.</li>
+          <li>The launcher creates <code>.venv</code>, installs Python packages, and checks for Npcap.</li>
+          <li>If Npcap is not found, the launcher downloads the current installer and opens it for optional live-capture support.</li>
+        </ol>
+        <pre>@echo off
+StartMe.bat</pre>
+        <p>
+          File and directory analysis work without Npcap. Live capture requires Npcap to be installed and may also
+          require starting the application with administrative privileges.
+        </p>
+      </section>
+
+      <section id="workflow" class="panel">
+        <h3>Workflow</h3>
+        <ol>
+          <li>Use the sidebar to choose live capture, a PCAP file, or a PCAP directory.</li>
+          <li>Optionally add a BPF filter, excluded hosts, or disabled protocol families.</li>
+          <li>Review KPI cards and charts on the overview tab.</li>
+          <li>Inspect the findings tab and the credentials tab for extracted evidence.</li>
+          <li>Document your case notes in the notes tab.</li>
+          <li>Export findings or credential evidence to CSV, JSON, or HTML.</li>
+        </ol>
+        <div class="grid">
+          <div class="card">
+            <h3>Filters</h3>
+            <p>Protocol, severity, and search filters reduce noise during triage and update the table and dashboard together.</p>
+          </div>
+          <div class="card">
+            <h3>Charts</h3>
+            <p>Protocol distribution, severity counts, timeline trends, and source-to-destination activity summaries refresh as findings change.</p>
+          </div>
+          <div class="card">
+            <h3>Notes</h3>
+            <p>Analyst notes can be stored in the local SQLite database and embedded into HTML exports.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="screenshots" class="panel">
+        <h3>Screenshots</h3>
+        <p>The public repository includes GUI screenshots captured from the current desktop build.</p>
+        <img src="assets/main-dashboard.png" alt="PCredz Studio main dashboard screenshot">
+        <img src="assets/credentials-tab.png" alt="PCredz Studio credentials tab screenshot">
+      </section>
+
+      <section id="exports" class="panel">
+        <h3>Exports</h3>
+        <p>The sidebar export actions write evidence into the <code>exports</code> folder by default:</p>
+        <ul>
+          <li><code>pcredz-findings.csv</code></li>
+          <li><code>pcredz-findings.json</code></li>
+          <li><code>pcredz-summary.html</code></li>
+          <li><code>pcredz-credentials.csv</code></li>
+          <li><code>pcredz-credentials.json</code></li>
+          <li><code>pcredz-credentials.html</code></li>
+        </ul>
+        <p>
+          Credential exports contain sensitive values. Treat them as evidence and store them accordingly.
+        </p>
+      </section>
+
+      <section id="support" class="panel">
+        <h3>Support & Repository</h3>
+        <p>Repository: <a href="https://github.com/Ayman-Elbanhawy/PCredzStudio">github.com/Ayman-Elbanhawy/PCredzStudio</a></p>
+        <p>Website: <a href="https://softwaremile.com">SoftwareMile.com</a></p>
+        <p>Support email: <a href="mailto:Github@Softwaremile.com">Github@Softwaremile.com</a></p>
+        <p>
+          Licensing note: the canonical legal text remains in the root <code>LICENSE</code> file, while
+          <code>LICENSE.md</code> exists only to clarify that for the public GitHub presentation.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll(".menu button");
+    const panels = document.querySelectorAll(".panel");
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.panel;
+        buttons.forEach((item) => item.classList.remove("active"));
+        panels.forEach((panel) => panel.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(target).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>

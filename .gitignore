@@ -1,0 +1,9 @@
+.venv/
+.downloads/
+__pycache__/
+exports/
+PCredzStudioData/
+*.pyc
+*.pyo
+Thumbs.db
+Desktop.ini

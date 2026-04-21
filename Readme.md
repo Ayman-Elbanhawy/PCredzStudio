@@ -1,262 +1,106 @@
-# PCredz 2.1.0
+# PCredz Studio
 
-PCredz extracts credentials and authentication tokens from network traffic (PCAP files or live capture).
+PCredz Studio is a Windows desktop analyst workspace for credential extraction and network-authentication triage from PCAP files, PCAP directories, and optional live capture sources.
 
-## Features
+- GitHub: [github.com/Ayman-Elbanhawy/PCredzStudio](https://github.com/Ayman-Elbanhawy/PCredzStudio)
+- Website: [SoftwareMile.com](https://softwaremile.com)
+- Support: [Github@Softwaremile.com](mailto:Github@Softwaremile.com)
 
-### Supported Protocols
+## GUI Preview
 
-Extract credentials from both IPv4 and IPv6 traffic:
+### Main Dashboard
 
-- **NTLM**: NTLMv1/v2 hashes from HTTP, SMB, LDAP, MSSQL, DCE-RPC, and more
-- **Kerberos**: AS-REQ Pre-Auth (etype 23) hashes
-- **HTTP**: Basic authentication, form fields (passwords, API keys, tokens)
-- **FTP**: USER/PASS commands
-- **IRC**: NICK/USER/PASS authentication
-- **SMTP**: AUTH PLAIN and AUTH LOGIN
-- **IMAP**: LOGIN authentication
-- **POP3**: USER/PASS commands
-- **LDAP**: Simple Bind (plaintext passwords)
-- **SNMP**: Community strings (v1/v2c)
-- **MSSQL**: TDS protocol authentication
-- **Credit Cards**: Card number extraction (optional)
+![PCredz Studio main dashboard](docs/help/assets/main-dashboard.png)
 
-### Output Formats
+### Credentials Workspace
 
-- **Hashcat compatible**: All hashes formatted for direct use with hashcat
-  - NTLMv1: `-m 5500`
-  - NTLMv2: `-m 5600`
-  - Kerberos: `-m 7500`
-- **Organized logs**: Separate files for each credential type in `logs/` directory
-- **Session log**: Complete timeline in `CredentialDump-Session.log`
-- **Deduplication**: Same credentials only logged once (unless `-v` flag used)
+![PCredz Studio credentials tab](docs/help/assets/credentials-tab.png)
 
-### Link Layer Support
+## What It Does
 
-- **Ethernet** (DLT_EN10MB)
-- **Linux Cooked Capture** (DLT_LINUX_SLL)
-- **Raw IP** (DLT_RAW)
-- **Automatic detection** of link layer type
+- Open and analyze a single `PCAP` or `PCAPNG` file
+- Recursively analyze directories that contain multiple capture files
+- Enumerate capture interfaces on Windows through Scapy/Npcap
+- Start and stop live capture for analyst-driven triage
+- Extract credentials and authentication artifacts from supported plaintext and hash-bearing protocols
+- Export findings and full credential evidence to CSV, JSON, and HTML
+- Store analyst sessions, findings, credentials, and notes in a local SQLite database
 
-## Installation
+## Desktop Workflow
 
-### Docker (Recommended)
+1. Start the app with `StartMe.bat`.
+2. Pick a live interface, or open a PCAP file or folder.
+3. Optionally exclude hosts or disable protocol families before analysis.
+4. Review KPI cards, charts, findings, credentials, and activity tables.
+5. Export findings or sensitive credential evidence as needed.
+6. Save notes in the built-in notes tab for case tracking.
 
-```bash
-# Build the container
-docker build -t pcredz .
+## Windows Startup
 
-# Run with current directory mounted
-docker run --rm -v $(pwd):/data pcredz -f /data/capture.pcap
+### Recommended
 
-# For live capture (requires --net=host)
-docker run --rm --net=host -v $(pwd):/data pcredz -i eth0 -v
+Run `StartMe.bat` from the repo root:
+
+```bat
+StartMe.bat
 ```
 
-### Linux
+The launcher:
 
-**Debian/Ubuntu:**
-```bash
-sudo apt-get install python3-pip libpcap-dev
-pip3 install pcapy-ng
+- creates `.venv` if needed
+- installs Python dependencies from `requirements-studio.txt`
+- compiles the `pcredz_studio` package
+- checks for Npcap for optional live capture
+- downloads the current Npcap installer to `.downloads` if it is not detected
+- launches the desktop GUI
+
+### Optional Dependencies
+
+- **Python 3.11+** is required to run the desktop application
+- **Npcap** is optional for file and folder analysis, but required for live capture on Windows
+
+`StartMe.bat` uses these generic variables internally:
+
+- `APP_NAME`
+- `APP_ROOT`
+- `APP_SOURCE`
+- `APP_VENV`
+- `NPCAP_INSTALLER`
+- `NPCAP_URL`
+
+If Npcap is missing, the launcher downloads the installer and opens it so live capture can be enabled. File-based PCAP analysis still works even if Npcap is not installed.
+
+## Manual Launch
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\python -m pip install --upgrade pip setuptools wheel
+.venv\Scripts\python -m pip install -r requirements-studio.txt
+.venv\Scripts\python -m pcredz_studio
 ```
 
-**Fedora/RHEL:**
-```bash
-sudo dnf install python3-pip libpcap-devel
-pip3 install pcapy-ng
-```
+## Repository Layout
 
-**Arch Linux:**
-```bash
-sudo pacman -S python-pip libpcap
-pip3 install pcapy-ng
-```
+- `pcredz_studio/main.py`: Main Qt desktop window and startup logic
+- `pcredz_studio/analysis.py`: Packet inspection and extraction routines
+- `pcredz_studio/workers.py`: Background file and live-capture workers
+- `pcredz_studio/reports.py`: CSV, JSON, and HTML export helpers
+- `docs/help/index.html`: Full public HTML help guide
+- `StartMe.bat`: Windows dependency bootstrap and launcher
 
-## Usage
+## Help
 
-### Basic Examples
+The repository includes a polished HTML help guide with setup steps, feature descriptions, screenshots, and export guidance:
 
-```bash
-# Parse a single PCAP file
-./Pcredz -f capture.pcap
+- open `docs/help/index.html` directly, or
+- use the **Open Help** button inside the application
 
-# Parse all PCAP files in a directory (recursive)
-./Pcredz -d /path/to/pcap/directory/
+## Notes On Live Capture
 
-# Live capture on an interface (requires root)
-sudo ./Pcredz -i eth0
-
-# Verbose mode (show duplicate credentials)
-./Pcredz -f capture.pcap -v
-
-# Custom output directory
-./Pcredz -f capture.pcap -o /tmp/pcredz-output/
-```
-
-### Options
-
-```
-Required (choose one):
-  -f FILE         PCAP file to parse
-  -d DIR          Directory to parse recursively
-  -i INTERFACE    Interface for live capture
-
-Optional:
-  -v              Verbose mode (print duplicate credentials)
-  -t              Print timestamps
-  -o DIR          Output directory for logs (default: ./)
-  -c              Disable credit card scanning
-  --disable PROTO Disable protocol (can be used multiple times)
-                  Options: NTLM, HTTP, FTP, IRC, LDAP, SMTP, Kerberos, SNMP, MSSQL
-  --exclude-host IP  Exclude host IP from capture (can be used multiple times)
-  -h              Show help message
-```
-
-### Output Files
-
-All credentials are saved to the `logs/` directory:
-
-```
-logs/
-├── NTLMv1.txt              # NTLMv1 hashes (hashcat -m 5500)
-├── NTLMv2.txt              # NTLMv2 hashes (hashcat -m 5600)
-├── MSKerb.txt              # Kerberos hashes (hashcat -m 7500)
-├── HTTP-Basic.txt          # HTTP Basic auth credentials
-├── HTTP-PasswordFields.txt # HTTP form fields and API keys
-├── FTP-Plaintext.txt       # FTP credentials
-├── IRC-Plaintext.txt       # IRC credentials
-├── SMTP-Plaintext.txt      # SMTP credentials
-├── LDAP-Simple.txt         # LDAP Simple Bind credentials
-├── MSSQL-Plaintext.txt     # MSSQL credentials
-└── SNMPv1.txt              # SNMP community strings
-```
-
-Plus a session log:
-```
-CredentialDump-Session.log  # Complete session with timestamps
-```
-
-## Examples
-
-### Extract NTLM Hashes
-
-```bash
-./Pcredz -f capture.pcap
-
-# Output:
-# 192.168.1.10:445 > 192.168.1.20:1024
-# NTLMv2 complete hash is: admin::DOMAIN:1122334455667788:ABC123...
-
-# Use with hashcat:
-hashcat -m 5600 logs/NTLMv2.txt wordlist.txt
-```
-
-### Live Capture
-
-```bash
-sudo ./Pcredz -i eth0 -v
-
-# Captures and displays credentials in real-time
-# Press Ctrl+C to stop
-```
-
-### Bulk Processing
-
-```bash
-# Process all PCAPs in a directory tree
-./Pcredz -d /forensics/network-captures/
-
-# Parsing /forensics/network-captures/day1/morning.pcap...
-# Parsing /forensics/network-captures/day1/afternoon.pcap...
-# ...
-```
-
-### Protocol Filtering
-
-```bash
-# Disable specific protocols (reduce noise)
-./Pcredz -f capture.pcap --disable HTTP --disable SNMP
-
-# Only capture NTLM hashes
-./Pcredz -f capture.pcap --disable HTTP --disable FTP --disable IRC \
-  --disable LDAP --disable SMTP --disable Kerberos --disable SNMP --disable MSSQL
-
-# Focus on cleartext credentials only
-./Pcredz -f capture.pcap --disable NTLM --disable Kerberos
-```
-
-### Host Exclusion
-
-```bash
-# Exclude your own IP during live capture (common use case)
-sudo ./Pcredz -i eth0 --exclude-host 192.168.1.50 -v
-
-# Exclude multiple hosts
-./Pcredz -f capture.pcap --exclude-host 192.168.1.100 --exclude-host 10.0.0.5
-
-# Pentesting: capture target credentials, not your own
-sudo ./Pcredz -i eth0 --exclude-host $(hostname -I | awk '{print $1}') -v
-```
-
-## Performance
-
-### Optimizations
-
-- **File I/O caching**: Avoids redundant file reads (10-100x speedup)
-- **Regex pre-compilation**: Compiled patterns cached (2-5x speedup)
-- **Smart deduplication**: In-memory tracking of seen credentials
-- **Link layer detection**: Auto-detects and caches offset (minimal overhead)
-
-### Benchmarks
-
-Typical performance on modern hardware:
-
-- **Small files** (<10MB): <1 second
-- **Medium files** (100MB): 5-10 seconds
-- **Large files** (1GB+): 1-2 minutes
-- **Live capture**: 5,000-10,000 packets/second
-
-## Troubleshooting
-
-### pcapy-ng Not Found
-
-```bash
-pip3 install pcapy-ng
-# If that fails:
-pip3 install --break-system-packages pcapy-ng
-```
-
-### Permission Denied (Live Capture)
-
-Live capture requires root privileges:
-```bash
-sudo ./Pcredz -i eth0
-```
-
-### No Credentials Found
-
-- Verify the PCAP contains the expected protocols (use Wireshark)
-- Check that traffic isn't encrypted (HTTPS, SSH, etc.)
-- Try verbose mode (`-v`) to see all activity
-- Check the link layer type is supported
-
-## Contributing
-
-Found a bug or want to add a feature? Contributions welcome!
-
-1. Test your changes thoroughly
-2. Follow the existing code style
-3. Add examples for new features
-4. Update documentation
+- Live capture depends on Scapy seeing a functional Windows capture stack
+- On Windows, that generally means installing Npcap
+- If the probe or live capture action fails, run the app as Administrator and verify Npcap is installed correctly
 
 ## License
 
-GNU General Public License v3.0
-
-## Author
-
-**Laurent Gaffie**
-- Email: lgaffie@secorizon.com
-- X/Twitter: [@secorizon](https://x.com/secorizon)
-- GitHub: [lgandx/PCredz](https://github.com/lgandx/)
+This repository is distributed under the legal terms stored in the root `LICENSE` file. See [`LICENSE.md`](LICENSE.md) for the GitHub-facing repository notice.
